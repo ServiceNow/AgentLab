@@ -84,6 +84,13 @@ def run_experiments(
         #     with make_dask_client(n_worker=n_jobs):
         #         execute_task_graph(exp_args_list)
         elif parallel_backend == "ray":
+            # When the driver is started with `uv run`, recent Ray versions make every worker
+            # run `uv run` again inside a copy of the current directory, which builds a
+            # new venv for each ray.init() and can fill the disk (see #331). The cluster
+            # started below is always local, so its workers can use this interpreter
+            # directly. Ray reads this flag when it is imported, so set it first. An
+            # explicit value from the user is kept.
+            os.environ.setdefault("RAY_ENABLE_UV_RUN_RUNTIME_ENV", "0")
             from agentlab.experiments.graph_execution_ray import execute_task_graph, ray
 
             ray.init(
