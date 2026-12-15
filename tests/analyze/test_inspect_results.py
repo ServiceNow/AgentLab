@@ -3,7 +3,7 @@ import shutil
 import tempfile
 
 import pandas as pd
-from agentlab.analyze.inspect_results import get_study_summary
+from agentlab.analyze.inspect_results import get_study_summary, map_err_key
 
 
 def test_get_study_summary():
@@ -29,6 +29,17 @@ def test_get_study_summary():
         summary = get_study_summary(study_dir, ignore_cache=True, sentinel=sentinel)
         assert isinstance(summary, pd.DataFrame)
         assert sentinel["from_cache"] == False
+
+
+def test_map_err_key_keeps_message_without_logs():
+    err_msg = "Exception uncaught by agent or environment in task miniwob.click-test.\nValueError:\nbad value 5"
+    assert map_err_key(err_msg) == (
+        "Exception uncaught by agent or environment in task <task_name>.\nValueError:\nbad value 5"
+    )
+
+
+def test_map_err_key_strips_logs():
+    assert map_err_key("Some error\n=== logs ===\nline 1\nline 2") == "Some error"
 
 
 if __name__ == "__main__":
