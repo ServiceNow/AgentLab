@@ -6,6 +6,9 @@ on:
       - main
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
 
   agentlab:
@@ -19,6 +22,8 @@ jobs:
 
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Git user
         run: git config --global user.email "not_a_real_email@address.com" && git config --global user.name "GitHub Actions"
@@ -49,6 +54,7 @@ jobs:
           repository: "Farama-Foundation/miniwob-plusplus"
           ref: "7fd85d71a4b60325c6585396ec4f48377d049838"
           path: "miniwob-plusplus"
+          persist-credentials: false
 
       - name: Serve MiniWob
         uses: Eun/http-server-action@v1

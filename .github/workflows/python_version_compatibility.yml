@@ -6,6 +6,9 @@ on:
       - main
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   info-check:
     runs-on: ubuntu-latest
@@ -15,6 +18,8 @@ jobs:
         python-version: ["3.10", "3.11", "3.12"]
     steps:
     - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
     
     # Optional: Cache uv for faster runs
     - name: Cache uv
