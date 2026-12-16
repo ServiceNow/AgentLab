@@ -6,6 +6,9 @@ on:
       - main
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
 
   agentlab:
@@ -18,13 +21,15 @@ jobs:
     steps:
 
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Set up Git user
         run: git config --global user.email "not_a_real_email@address.com" && git config --global user.name "GitHub Actions"
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v4
+        uses: astral-sh/setup-uv@v4.2.0
         with:
           enable-cache: true
 
@@ -44,14 +49,15 @@ jobs:
         run: uv run python -c 'import nltk; nltk.download("punkt_tab")'
 
       - name: Fetch MiniWob
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
         with:
           repository: "Farama-Foundation/miniwob-plusplus"
           ref: "7fd85d71a4b60325c6585396ec4f48377d049838"
           path: "miniwob-plusplus"
+          persist-credentials: false
 
       - name: Serve MiniWob
-        uses: Eun/http-server-action@v1
+        uses: Eun/http-server-action@v1.0.13
         with:
           directory: "${{ github.workspace }}/miniwob-plusplus/miniwob/html"
           port: 8080

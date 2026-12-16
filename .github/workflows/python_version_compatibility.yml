@@ -6,6 +6,9 @@ on:
       - main
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   info-check:
     runs-on: ubuntu-latest
@@ -14,25 +17,18 @@ jobs:
       matrix:
         python-version: ["3.10", "3.11", "3.12"]
     steps:
-    - uses: actions/checkout@v4
-    
-    # Optional: Cache uv for faster runs
-    - name: Cache uv
-      uses: actions/cache@v4
+    - uses: actions/checkout@v4.4.0
       with:
-        path: ~/.cargo/bin/uv
-        key: uv-${{ runner.os }}
+        persist-credentials: false
     
     - name: Install uv
-      run: |
-        if [ ! -f ~/.cargo/bin/uv ]; then
-          curl -LsSf https://astral.sh/uv/install.sh | sh
-        fi
-        
+      uses: astral-sh/setup-uv@v4.2.0
+      with:
+        enable-cache: true
+
     - name: Check Python ${{ matrix.python-version }}
       continue-on-error: true
       run: |
-          export PATH="$HOME/.cargo/bin:$PATH"
           uv python install ${{ matrix.python-version }}
           if uv sync --frozen --python ${{ matrix.python-version }}; then
             uv run -p ${{ matrix.python-version }} python -c "import sys; print('✅ Compatible:', sys.version)"
